@@ -1,22 +1,27 @@
-terraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 4.16"
-    }
-  }
-  required_version = ">= 1.3.0"
-}
+# terraform {
+#   required_providers {
+#     aws = {
+#       source  = "hashicorp/aws"
+#       version = "~> 4.16"
+#     }
+#   }
+#   required_version = ">= 1.3.0"
+# }
 
-provider "aws" {
-  region = "us-east-1"
-}
+# provider "aws" {
+#   region = "us-east-1"
+# }
 
 resource "aws_instance" "my_ec2_instance" {
-  ami           = "ami-03131b864b200af53" # Amazon Linux 2 AMI
-  instance_type = "t2.nano"
+  for_each = var.map_of_objects
+  ami           = each.value.ami
+  instance_type = each.value.type
 
   tags = {
-    Name = "MyEC2Instance_updated"
+    Name = each.value.name
   }
+}
+
+output "ec2_instance_ids" {
+  value = { for k, v in aws_instance.my_ec2_instance : k => v.id }
 }
